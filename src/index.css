@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --bg-canvas: #080b12;
+  --bg-surface: #101624;
+  --bg-elevated: #151e30;
+  --border-subtle: #1f2b44;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --accent-storm: #38bdf8;
+  --accent-comet: #818cf8;
+  --accent-ember: #fb923c;
+  --accent-gold: #f59e0b;
+  --accent-spirit: #c084fc;
+  --icon-check: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='20 6 9 17 4 12'></polyline></svg>");
+  --icon-chevron: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
+  scrollbar-color: #334155 #080b12;
+}
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #080b12;
+  }
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Native <dialog> modal scroll containment (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-width: min(92vw, 420px);
+  width: 100%;
+  padding: 0;
+  border: 1px solid #2a3a5c;
+  border-radius: 1rem;
+  background-color: #101624;
+  color: var(--text-primary);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+}
+
+dialog::backdrop {
+  background: rgba(3, 6, 14, 0.78);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Native <details> accordion with custom chevron & progressive animation */
+details.poe-accordion {
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  border-radius: 0.875rem;
+  overflow: hidden;
+}
+
+details.poe-accordion > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: 48px;
+  padding: 0.75rem 0.875rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+details.poe-accordion > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.poe-accordion > summary::before {
+  content: "";
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  flex-shrink: 0;
+  background-color: var(--accent-storm);
+  mask: var(--icon-chevron) no-repeat center / contain;
+  rotate: -90deg;
+}
+
+details.poe-accordion[open] > summary::before {
+  rotate: 0deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details.poe-accordion > summary::before {
+    transition: rotate 0.2s ease;
+  }
+
+  details.poe-accordion::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.24s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+details.poe-accordion::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+details.poe-accordion:not([open])::details-content {
+  block-size: 0;
+}
+
+details.poe-accordion > summary:focus-visible {
+  outline: 2px solid var(--accent-storm);
+  outline-offset: -2px;
+  border-radius: 0.75rem;
+}
+
+/* Accessible custom checkbox with >=44px hit target via wrapping <label> */
+.poe-check-label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 44px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.poe-checkbox {
+  --checkbox-size: 1.375rem;
+  --checkbox-icon-size: 0.85rem;
+
+  appearance: none;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-content: center;
+  inline-size: var(--checkbox-size);
+  aspect-ratio: 1;
+  margin: 0;
+  border: 2px solid #475569;
+  border-radius: 0.375rem;
+  background-color: #0b1120;
+  color: #080b12;
+  cursor: pointer;
+}
+
+.poe-checkbox::before {
+  content: "";
+  inline-size: var(--checkbox-icon-size);
+  aspect-ratio: 1;
+  background-color: currentColor;
+  mask: var(--icon-check) no-repeat center / contain;
+  scale: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .poe-checkbox {
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+  .poe-checkbox::before {
+    transition: scale 140ms ease;
+  }
+}
+
+.poe-checkbox:checked {
+  background-color: #38bdf8;
+  border-color: #38bdf8;
+}
+
+.poe-checkbox.poe-checkbox-emerald:checked {
+  background-color: #10b981;
+  border-color: #10b981;
+}
+
+.poe-checkbox:checked::before {
+  scale: 1;
+}
+
+.poe-checkbox:focus-visible {
+  outline: 2px solid #7dd3fc;
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .poe-checkbox::before {
+    background-color: CanvasText;
+  }
+}
+
+.safe-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
