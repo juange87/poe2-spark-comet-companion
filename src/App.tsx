@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  BookOpen,
   Compass,
   Gamepad2,
   Gem,
@@ -14,6 +15,7 @@ import {
   type PhaseId,
 } from './data/buildData';
 import { useCompanionState, type SectionTab } from './hooks/usePersistentState';
+import { BeginnerGuideView } from './components/BeginnerGuideView';
 import { CoaChecklistView } from './components/CoaChecklistView';
 import {
   CombosSection,
@@ -36,6 +38,7 @@ export default function App() {
     state,
     setPhaseId,
     setActiveTab,
+    toggleShowGemHelp,
     toggleItem,
     toggleSkillGroup,
     resetProgress,
@@ -97,15 +100,31 @@ export default function App() {
               </span>
               <div className="min-w-0">
                 <h1 className="truncate text-sm font-extrabold tracking-tight text-slate-50">
-                  SPARK COMET · Stormweaver
+                  SPARK COMET
                 </h1>
                 <p className="truncate text-[11px] text-slate-400">
-                  PoE 2 (1.0) · animeprincess · Xbox
+                  Stormweaver 1.0
                 </p>
               </div>
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() =>
+                  handleSelectTab(state.activeTab === 'beginner' ? 'combos' : 'beginner')
+                }
+                aria-pressed={state.activeTab === 'beginner'}
+                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 text-xs font-bold transition-colors ${
+                  state.activeTab === 'beginner'
+                    ? 'border-sky-400 bg-sky-500/20 text-sky-100'
+                    : 'border-sky-500/35 bg-sky-950/35 text-sky-300 hover:border-sky-400/60'
+                }`}
+              >
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Novato</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => handleSelectTab('coa')}
@@ -117,14 +136,16 @@ export default function App() {
                 }`}
               >
                 <span className={`h-2.5 w-2.5 rounded-full ${coaDotColor}`} />
-                <span>CoA {coaDone}/{coaTotal}</span>
+                <span>
+                  {coaDone}/{coaTotal}
+                </span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setSettingsOpen(true)}
                 aria-label="Abrir ajustes y reiniciar progreso"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/90 text-slate-300 hover:border-slate-700 hover:text-slate-100"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-800 bg-slate-900/90 text-slate-300 hover:border-slate-700 hover:text-slate-100"
               >
                 <Settings className="h-4.5 w-4.5" aria-hidden="true" />
               </button>
@@ -137,7 +158,7 @@ export default function App() {
             className="mt-2 grid grid-cols-4 gap-1.5"
           >
             {PHASES.map((phase) => {
-              const isSelected = phase.id === currentPhase.id;
+              const isSelected = phase.id === currentPhase.id && state.activeTab !== 'beginner';
               const isEndgame = phase.id === 'spark-swap' || phase.id === 'coa-comet';
               const stats = phaseGemStats(phase.id);
               const phaseDone = stats.total > 0 && stats.done === stats.total;
@@ -164,7 +185,11 @@ export default function App() {
                       isSelected ? 'text-sky-200' : 'text-slate-500'
                     }`}
                   >
-                    {phaseDone ? '✓ Listo' : phase.levelRange.replace(' (Mapas iniciales)', '').replace(' (Endgame Completo)', '')}
+                    {phaseDone
+                      ? '✓ Listo'
+                      : phase.levelRange
+                          .replace(' (Mapas iniciales)', '')
+                          .replace(' (Endgame Completo)', '')}
                   </span>
                 </button>
               );
@@ -175,7 +200,31 @@ export default function App() {
 
       {/* Main Content */}
       <main className="mx-auto max-w-xl px-3 pt-3 pb-28">
-        {state.activeTab !== 'coa' ? (
+        {state.activeTab === 'beginner' ? (
+          <BeginnerGuideView
+            currentPhaseLabel={currentPhase.shortLabel}
+            onBackToPhase={() => handleSelectTab('combos')}
+          />
+        ) : state.activeTab === 'coa' ? (
+          <>
+            <div className="mb-3 px-0.5">
+              <h2 className="text-lg font-extrabold tracking-tight text-slate-50">
+                Transición a Endgame: CoA Comet
+              </h2>
+              <p className="text-xs text-slate-400">
+                Checklist obligatorio tipo semáforo antes de abandonar Spark Swap
+              </p>
+            </div>
+            <CoaChecklistView
+              checkedItems={state.checkedItems}
+              onToggleItem={toggleItem}
+              onGoToCoaPhase={() => {
+                handleSelectPhase('coa-comet');
+                handleSelectTab('gems');
+              }}
+            />
+          </>
+        ) : (
           <>
             {/* Xbox Build Planner .build reminder */}
             <div className="mb-3.5 rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-950/35 via-[#0f1728] to-[#101624] px-3.5 py-2.5">
@@ -213,6 +262,8 @@ export default function App() {
               <GemsSection
                 phase={currentPhase}
                 checkedItems={state.checkedItems}
+                showGemHelp={state.showGemHelp}
+                onToggleGemHelp={toggleShowGemHelp}
                 onToggleItem={toggleItem}
                 onToggleSkillGroup={toggleSkillGroup}
               />
@@ -224,25 +275,6 @@ export default function App() {
                 onOpenCoaChecklist={() => handleSelectTab('coa')}
               />
             )}
-          </>
-        ) : (
-          <>
-            <div className="mb-3 px-0.5">
-              <h2 className="text-lg font-extrabold tracking-tight text-slate-50">
-                Transición a Endgame: CoA Comet
-              </h2>
-              <p className="text-xs text-slate-400">
-                Checklist obligatorio tipo semáforo antes de abandonar Spark Swap
-              </p>
-            </div>
-            <CoaChecklistView
-              checkedItems={state.checkedItems}
-              onToggleItem={toggleItem}
-              onGoToCoaPhase={() => {
-                handleSelectPhase('coa-comet');
-                handleSelectTab('gems');
-              }}
-            />
           </>
         )}
       </main>

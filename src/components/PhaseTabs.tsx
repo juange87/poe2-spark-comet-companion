@@ -1,14 +1,18 @@
 import {
   AlertCircle,
+  AlertTriangle,
+  Award,
   CheckCheck,
   Compass,
   Flame,
   Gem,
+  HelpCircle,
   Shield,
   Sparkles,
   Swords,
   Zap,
 } from 'lucide-react';
+import { GEM_HELP } from '../data/beginnerData';
 import type { PhaseData, SkillGroup, WeaponSetTag } from '../data/buildData';
 
 function getWeaponBadge(tag: WeaponSetTag, spiritCost?: number) {
@@ -125,6 +129,8 @@ export function CombosSection({ phase }: { phase: PhaseData }) {
 interface GemsSectionProps {
   phase: PhaseData;
   checkedItems: Record<string, boolean>;
+  showGemHelp: boolean;
+  onToggleGemHelp: () => void;
   onToggleItem: (id: string) => void;
   onToggleSkillGroup: (skillId: string, supportIds: string[], checked: boolean) => void;
 }
@@ -132,6 +138,8 @@ interface GemsSectionProps {
 export function GemsSection({
   phase,
   checkedItems,
+  showGemHelp,
+  onToggleGemHelp,
   onToggleItem,
   onToggleSkillGroup,
 }: GemsSectionProps) {
@@ -151,7 +159,7 @@ export function GemsSection({
 
   return (
     <section className="space-y-3" aria-label="Gemas y enlaces de esta fase">
-      {/* Phase gem progress bar */}
+      {/* Phase gem progress bar + Beginner help toggle */}
       <div className="rounded-2xl border border-slate-800 bg-[#101624] p-3.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -172,11 +180,26 @@ export function GemsSection({
             }}
           />
         </div>
-        <p className="mt-2 text-[11px] text-slate-400">
-          Pulsa cada habilidad o soporte al tallarlo y equiparlo. Los nombres están en{' '}
-          <span className="font-semibold text-slate-200">inglés oficial 1.0</span> (y entre
-          paréntesis el nombre previo si cambió).
-        </p>
+
+        <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-800/80 pt-2.5">
+          <p className="text-[11px] leading-snug text-slate-400">
+            Nombres en <span className="font-semibold text-slate-200">inglés oficial 1.0</span>{' '}
+            (entre paréntesis si cambió el nombre).
+          </p>
+          <button
+            type="button"
+            onClick={onToggleGemHelp}
+            aria-pressed={showGemHelp}
+            className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 text-[11px] font-bold transition-colors ${
+              showGemHelp
+                ? 'border-sky-400/50 bg-sky-500/15 text-sky-200'
+                : 'border-slate-700 bg-slate-900 text-slate-400'
+            }`}
+          >
+            <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+            {showGemHelp ? 'Ayuda: ON' : 'Ayuda: OFF'}
+          </button>
+        </div>
       </div>
 
       {/* Skill Cards */}
@@ -185,6 +208,7 @@ export function GemsSection({
         const { done, total } = countGroup(skill);
         const allChecked = done === total;
         const skillChecked = Boolean(checkedItems[skill.id]);
+        const skillHelp = GEM_HELP[skill.name];
 
         return (
           <article
@@ -247,12 +271,12 @@ export function GemsSection({
             </div>
 
             {/* Active Skill checkbox */}
-            <label className="poe-check-label mt-1.5">
+            <label className="poe-check-label mt-1.5 items-start py-1">
               <input
                 type="checkbox"
                 checked={skillChecked}
                 onChange={() => onToggleItem(skill.id)}
-                className="poe-checkbox"
+                className="poe-checkbox mt-0.5"
               />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline gap-x-2">
@@ -272,11 +296,19 @@ export function GemsSection({
                     {skill.extraSpiritNote}
                   </p>
                 )}
+                {showGemHelp && skillHelp && (
+                  <p className="mt-1 text-xs leading-snug text-slate-300">
+                    <span className="mr-1.5 inline-block rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300">
+                      {skillHelp.uncutType}
+                    </span>
+                    {skillHelp.summary}
+                  </p>
+                )}
               </div>
             </label>
 
             {skill.note && (
-              <p className="mt-1 rounded-lg bg-slate-950/70 px-2.5 py-1.5 text-xs text-slate-300">
+              <p className="mt-1 rounded-lg border border-sky-500/20 bg-slate-950/75 px-2.5 py-1.5 text-xs text-sky-200">
                 {skill.note}
               </p>
             )}
@@ -286,49 +318,57 @@ export function GemsSection({
               <div className="mt-2 space-y-1 border-t border-slate-800/80 pt-2 pl-2">
                 {skill.supports.map((sup) => {
                   const supChecked = Boolean(checkedItems[sup.id]);
+                  const supHelp = GEM_HELP[sup.name];
                   return (
                     <label
                       key={sup.id}
-                      className="poe-check-label rounded-lg px-2 hover:bg-slate-900/60"
+                      className="poe-check-label items-start rounded-lg px-2 py-1.5 hover:bg-slate-900/60"
                     >
                       <input
                         type="checkbox"
                         checked={supChecked}
                         onChange={() => onToggleItem(sup.id)}
-                        className="poe-checkbox"
+                        className="poe-checkbox mt-0.5"
                       />
-                      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5">
-                        <span
-                          className={`text-sm font-medium ${
-                            supChecked
-                              ? 'text-slate-400 line-through decoration-slate-500'
-                              : sup.isTriggeredSkill
-                                ? 'font-bold text-indigo-300'
-                                : 'text-slate-200'
-                          }`}
-                        >
-                          {sup.isTriggeredSkill ? `★ ${sup.name} (Disparada)` : sup.name}
-                        </span>
-                        {sup.legacyName && (
-                          <span className="text-[11px] text-slate-500">
-                            ({sup.legacyName})
-                          </span>
-                        )}
-                        {sup.minLevel && (
-                          <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">
-                            Nv. {sup.minLevel}+
-                          </span>
-                        )}
-                        {sup.badge && (
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                           <span
-                            className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                              sup.badge === 'NUEVA'
-                                ? 'bg-emerald-500/20 text-emerald-300'
-                                : 'bg-indigo-500/20 text-indigo-300'
+                            className={`text-sm font-medium ${
+                              supChecked
+                                ? 'text-slate-400 line-through decoration-slate-500'
+                                : sup.isTriggeredSkill
+                                  ? 'font-bold text-indigo-300'
+                                  : 'text-slate-200'
                             }`}
                           >
-                            {sup.badge}
+                            {sup.isTriggeredSkill ? `★ ${sup.name} (Disparada)` : sup.name}
                           </span>
+                          {sup.legacyName && (
+                            <span className="text-[11px] text-slate-500">
+                              ({sup.legacyName})
+                            </span>
+                          )}
+                          {sup.minLevel && (
+                            <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">
+                              Nv. {sup.minLevel}+
+                            </span>
+                          )}
+                          {sup.badge && (
+                            <span
+                              className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                                sup.badge === 'NUEVA'
+                                  ? 'bg-emerald-500/20 text-emerald-300'
+                                  : 'bg-indigo-500/20 text-indigo-300'
+                              }`}
+                            >
+                              {sup.badge}
+                            </span>
+                          )}
+                        </div>
+                        {showGemHelp && supHelp && (
+                          <p className="mt-0.5 text-[11px] leading-snug text-slate-400">
+                            {supHelp.summary}
+                          </p>
                         )}
                       </div>
                     </label>
@@ -476,6 +516,43 @@ export function MilestonesSection({
 }) {
   return (
     <section className="space-y-3.5" aria-label="Hitos y consejos clave">
+      {/* Mandatory Quest Rewards & Permanent Buffs */}
+      {phase.questRewards.length > 0 && (
+        <div className="rounded-2xl border border-emerald-500/35 bg-emerald-950/20 p-4">
+          <div className="flex items-center gap-2">
+            <Award className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+            <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+              Recompensas y elecciones clave · {phase.shortLabel}
+            </h2>
+          </div>
+          <ul className="mt-2.5 space-y-2">
+            {phase.questRewards.map((qr, i) => (
+              <li
+                key={i}
+                className={`rounded-xl border p-3 text-xs ${
+                  qr.highlight
+                    ? 'border-emerald-500/40 bg-slate-950/80'
+                    : 'border-slate-800/90 bg-slate-950/60'
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-1">
+                  <span className="font-bold text-slate-100">{qr.zone}</span>
+                  <span className="text-[11px] text-slate-400">{qr.source}</span>
+                </div>
+                <p
+                  className={`mt-1 leading-snug ${
+                    qr.highlight ? 'font-semibold text-emerald-300' : 'text-slate-300'
+                  }`}
+                >
+                  {qr.reward}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Milestones */}
       <div className="rounded-2xl border border-slate-800 bg-[#101624] p-4">
         <div className="flex items-center gap-2">
           <Compass className="h-4 w-4 text-sky-400" aria-hidden="true" />
@@ -498,6 +575,26 @@ export function MilestonesSection({
           ))}
         </ul>
       </div>
+
+      {/* Beginner pitfalls */}
+      {phase.pitfalls.length > 0 && (
+        <div className="rounded-2xl border border-rose-500/35 bg-rose-950/20 p-4">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 text-rose-400" aria-hidden="true" />
+            <h2 className="text-xs font-bold uppercase tracking-wider text-rose-300">
+              Errores típicos que evitar
+            </h2>
+          </div>
+          <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-rose-100">
+            {phase.pitfalls.map((pitfall, i) => (
+              <li key={i} className="flex items-start gap-2">
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-400" />
+                <span>{pitfall}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* Spirit & Ascendancy details */}
       <div className="rounded-2xl border border-purple-500/35 bg-purple-950/20 p-4">

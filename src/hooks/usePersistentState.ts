@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { PhaseId } from '../data/buildData';
 
-export type SectionTab = 'combos' | 'gems' | 'gear' | 'milestones' | 'coa';
+export type SectionTab = 'combos' | 'gems' | 'gear' | 'milestones' | 'coa' | 'beginner';
 
 export interface CompanionState {
   phaseId: PhaseId;
   activeTab: SectionTab;
+  showGemHelp: boolean;
   checkedItems: Record<string, boolean>;
 }
 
@@ -14,6 +15,7 @@ const STORAGE_KEY = 'poe2-spark-comet-companion:v1';
 const DEFAULT_STATE: CompanionState = {
   phaseId: 'act1',
   activeTab: 'combos',
+  showGemHelp: true,
   checkedItems: {},
 };
 
@@ -25,6 +27,10 @@ function loadInitialState(): CompanionState {
     return {
       phaseId: parsed.phaseId ?? DEFAULT_STATE.phaseId,
       activeTab: parsed.activeTab ?? DEFAULT_STATE.activeTab,
+      showGemHelp:
+        typeof parsed.showGemHelp === 'boolean'
+          ? parsed.showGemHelp
+          : DEFAULT_STATE.showGemHelp,
       checkedItems:
         parsed.checkedItems && typeof parsed.checkedItems === 'object'
           ? parsed.checkedItems
@@ -50,12 +56,20 @@ export function useCompanionState() {
     setState((prev) => ({
       ...prev,
       phaseId,
-      activeTab: prev.activeTab === 'coa' && phaseId !== 'coa-comet' ? 'combos' : prev.activeTab,
+      activeTab:
+        prev.activeTab === 'beginner' ||
+        (prev.activeTab === 'coa' && phaseId !== 'coa-comet')
+          ? 'combos'
+          : prev.activeTab,
     }));
   };
 
   const setActiveTab = (activeTab: SectionTab) => {
     setState((prev) => ({ ...prev, activeTab }));
+  };
+
+  const toggleShowGemHelp = () => {
+    setState((prev) => ({ ...prev, showGemHelp: !prev.showGemHelp }));
   };
 
   const toggleItem = (itemId: string) => {
@@ -91,6 +105,7 @@ export function useCompanionState() {
     state,
     setPhaseId,
     setActiveTab,
+    toggleShowGemHelp,
     toggleItem,
     toggleSkillGroup,
     resetProgress,
