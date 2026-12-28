@@ -15,7 +15,10 @@ import {
   type PhaseId,
 } from './data/buildData';
 import { useCompanionState, type SectionTab } from './hooks/usePersistentState';
-import { BeginnerGuideView } from './components/BeginnerGuideView';
+import {
+  BeginnerGuideView,
+  type BeginnerSubTab,
+} from './components/BeginnerGuideView';
 import { CoaChecklistView } from './components/CoaChecklistView';
 import {
   CombosSection,
@@ -44,6 +47,13 @@ export default function App() {
     resetProgress,
   } = useCompanionState();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [beginnerSubTab, setBeginnerSubTab] = useState<BeginnerSubTab>('start');
+
+  const openBeginnerAt = (subTab: BeginnerSubTab) => {
+    setBeginnerSubTab(subTab);
+    setActiveTab('beginner');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
 
   const handleSelectPhase = (phaseId: PhaseId) => {
     setPhaseId(phaseId);
@@ -112,7 +122,9 @@ export default function App() {
               <button
                 type="button"
                 onClick={() =>
-                  handleSelectTab(state.activeTab === 'beginner' ? 'combos' : 'beginner')
+                  state.activeTab === 'beginner'
+                    ? handleSelectTab('combos')
+                    : openBeginnerAt('start')
                 }
                 aria-pressed={state.activeTab === 'beginner'}
                 className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 text-xs font-bold transition-colors ${
@@ -202,7 +214,9 @@ export default function App() {
       <main className="mx-auto max-w-xl px-3 pt-3 pb-28">
         {state.activeTab === 'beginner' ? (
           <BeginnerGuideView
+            key={beginnerSubTab}
             currentPhaseLabel={currentPhase.shortLabel}
+            initialSubTab={beginnerSubTab}
             onBackToPhase={() => handleSelectTab('combos')}
           />
         ) : state.activeTab === 'coa' ? (
@@ -266,9 +280,15 @@ export default function App() {
                 onToggleGemHelp={toggleShowGemHelp}
                 onToggleItem={toggleItem}
                 onToggleSkillGroup={toggleSkillGroup}
+                onOpenGemGuide={() => openBeginnerAt('gems')}
               />
             )}
-            {state.activeTab === 'gear' && <GearSection phase={currentPhase} />}
+            {state.activeTab === 'gear' && (
+              <GearSection
+                phase={currentPhase}
+                onOpenLootGuide={() => openBeginnerAt('loot')}
+              />
+            )}
             {state.activeTab === 'milestones' && (
               <MilestonesSection
                 phase={currentPhase}

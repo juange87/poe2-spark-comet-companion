@@ -133,6 +133,7 @@ interface GemsSectionProps {
   onToggleGemHelp: () => void;
   onToggleItem: (id: string) => void;
   onToggleSkillGroup: (skillId: string, supportIds: string[], checked: boolean) => void;
+  onOpenGemGuide: () => void;
 }
 
 export function GemsSection({
@@ -142,6 +143,7 @@ export function GemsSection({
   onToggleGemHelp,
   onToggleItem,
   onToggleSkillGroup,
+  onOpenGemGuide,
 }: GemsSectionProps) {
   const countGroup = (g: SkillGroup) => {
     const total = 1 + g.supports.length;
@@ -200,6 +202,29 @@ export function GemsSection({
             {showGemHelp ? 'Ayuda: ON' : 'Ayuda: OFF'}
           </button>
         </div>
+
+        {showGemHelp && (
+          <div className="mt-2.5 space-y-1.5 rounded-xl border border-sky-500/25 bg-slate-950/75 p-2.5 text-[11px] leading-snug text-slate-300">
+            <p>
+              <strong className="text-sky-300">¿Subir nivel o tallar nueva?</strong> Si ya tienes
+              las gemas de esta fase, usa las <em>Uncut Gems</em> nuevas para{' '}
+              <strong className="text-slate-100">subir de nivel</strong> las existentes (ignora el
+              resto de gemas de la Sorceress).
+            </p>
+            <p>
+              <strong className="text-amber-300">¿No ves una gema en Xbox?</strong> Desactiva el
+              filtro <em>Recommended</em> / abre <strong>All Gems / All Supports</strong> (ej.{' '}
+              <em>Contagion</em> está en Occult).
+            </p>
+            <button
+              type="button"
+              onClick={onOpenGemGuide}
+              className="mt-1 inline-flex min-h-9 items-center gap-1 font-bold text-sky-300 underline decoration-sky-400/50 underline-offset-2 hover:text-sky-200"
+            >
+              Ver prioridad exacta de subida de gemas →
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Skill Cards */}
@@ -383,9 +408,31 @@ export function GemsSection({
   );
 }
 
-export function GearSection({ phase }: { phase: PhaseData }) {
+export function GearSection({
+  phase,
+  onOpenLootGuide,
+}: {
+  phase: PhaseData;
+  onOpenLootGuide: () => void;
+}) {
   return (
     <section className="space-y-3.5" aria-label="Equipo, runas y vendedores">
+      {/* Quick link to Beginner Loot Guide */}
+      <button
+        type="button"
+        onClick={onOpenLootGuide}
+        className="flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border border-sky-500/35 bg-sky-950/25 px-4 py-2.5 text-left hover:bg-sky-950/40"
+      >
+        <div>
+          <p className="text-xs font-bold text-sky-200">
+            ¿Dudas sobre qué recoger del suelo o qué vender?
+          </p>
+          <p className="text-[11px] text-slate-300">
+            Abre el semáforo de Loot, rutina de ciudad y chuleta de Orbes →
+          </p>
+        </div>
+      </button>
+
       {/* Quick vendor cheat sheet */}
       <div className="rounded-2xl border border-amber-500/35 bg-amber-950/20 p-4">
         <div className="flex items-center gap-2">

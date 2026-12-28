@@ -5,6 +5,7 @@ import {
   BookOpen,
   Coins,
   Gamepad2,
+  Gem,
   HeartPulse,
   Search,
   Sparkles,
@@ -13,19 +14,24 @@ import {
 import {
   ASCENDANCY_ORDER,
   CURRENCY_GUIDE,
+  GEM_FAQ_TIPS,
+  GEM_UPGRADE_PRIORITIES,
   GLOSSARY_ENTRIES,
+  LOOT_DECISION_RULES,
   SURVIVAL_CHECKLIST,
+  TOWN_ROUTINE_STEPS,
   XBOX_CONTROLLER_LAYOUT,
   type GlossaryEntry,
 } from '../data/beginnerData';
 
-type BeginnerSubTab = 'start' | 'loot' | 'survival' | 'glossary';
+export type BeginnerSubTab = 'start' | 'gems' | 'loot' | 'survival' | 'glossary';
 type GlossaryFilter = 'Todos' | GlossaryEntry['category'];
 
 const SUB_TABS: { id: BeginnerSubTab; label: string; icon: typeof Gamepad2 }[] = [
-  { id: 'start', label: 'Xbox/Inicio', icon: Gamepad2 },
-  { id: 'loot', label: 'Loot/Orbes', icon: Coins },
-  { id: 'survival', label: 'Botiquín', icon: HeartPulse },
+  { id: 'start', label: 'Inicio', icon: Gamepad2 },
+  { id: 'gems', label: 'Gemas', icon: Gem },
+  { id: 'loot', label: 'Loot', icon: Coins },
+  { id: 'survival', label: 'SOS', icon: HeartPulse },
   { id: 'glossary', label: 'Glosario', icon: BookOpen },
 ];
 
@@ -40,14 +46,16 @@ const GLOSSARY_CATEGORIES: GlossaryFilter[] = [
 
 interface BeginnerGuideViewProps {
   currentPhaseLabel: string;
+  initialSubTab?: BeginnerSubTab;
   onBackToPhase: () => void;
 }
 
 export function BeginnerGuideView({
   currentPhaseLabel,
+  initialSubTab = 'start',
   onBackToPhase,
 }: BeginnerGuideViewProps) {
-  const [subTab, setSubTab] = useState<BeginnerSubTab>('start');
+  const [subTab, setSubTab] = useState<BeginnerSubTab>(initialSubTab);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<GlossaryFilter>('Todos');
 
@@ -73,7 +81,7 @@ export function BeginnerGuideView({
             Guía Primerizo · PoE 2 (Xbox)
           </h2>
           <p className="text-xs text-slate-400">
-            Todo explicado sin rodeos para no perderte desde el minuto 1
+            Qué recoger, cómo subir gemas y qué hacer paso a paso
           </p>
         </div>
         <button
@@ -86,8 +94,8 @@ export function BeginnerGuideView({
         </button>
       </div>
 
-      {/* 4 Sub-tabs */}
-      <div className="grid grid-cols-4 gap-1.5" role="tablist" aria-label="Temas de la guía novato">
+      {/* 5 Sub-tabs (fits cleanly in 1 row on mobile, >=48px tall) */}
+      <div className="grid grid-cols-5 gap-1" role="tablist" aria-label="Temas de la guía novato">
         {SUB_TABS.map(({ id, label, icon: Icon }) => {
           const active = subTab === id;
           return (
@@ -140,11 +148,14 @@ export function BeginnerGuideView({
                   permanentes (<em>Mana Remnants, Arctic Armour, Siphon Elements, CoA</em>).
                 </li>
               </ul>
-              <p className="rounded-lg bg-slate-950/70 p-2.5 text-xs text-slate-300">
-                <strong className="text-amber-300">En Xbox:</strong> pulsa sobre la Uncut Gem en tu
-                inventario → elige la pestaña de la habilidad (si no sale en Sorceress, mira en{' '}
-                <em>All Gems</em>) → pulsa tallar y equípala en tu menú de Skills.
-              </p>
+              <button
+                type="button"
+                onClick={() => setSubTab('gems')}
+                className="mt-1 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-sky-500/35 bg-sky-500/15 px-3 text-xs font-bold text-sky-200 hover:bg-sky-500/25"
+              >
+                <Gem className="h-4 w-4" aria-hidden="true" />
+                Ver guía paso a paso de Gemas y subidas de nivel
+              </button>
             </div>
           </details>
 
@@ -287,14 +298,129 @@ export function BeginnerGuideView({
         </div>
       )}
 
-      {/* SUBTAB 2: LOOT & ORBES */}
+      {/* SUBTAB 2: GEMAS PASO A PASO */}
+      {subTab === 'gems' && (
+        <div className="space-y-3">
+          {/* Quick FAQ cards */}
+          {GEM_FAQ_TIPS.map((tip) => (
+            <article
+              key={tip.title}
+              className={`rounded-2xl border p-4 ${
+                tip.highlight
+                  ? 'border-sky-500/35 bg-gradient-to-br from-[#101c31] to-[#101624]'
+                  : 'border-slate-800 bg-[#101624]'
+              }`}
+            >
+              <h3 className="text-sm font-bold text-sky-200">{tip.title}</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-200">{tip.body}</p>
+            </article>
+          ))}
+
+          {/* Exact upgrade priority order */}
+          <div className="rounded-2xl border border-indigo-500/35 bg-[#101624] p-4">
+            <div className="flex items-center gap-2">
+              <Gem className="h-4 w-4 text-indigo-300" aria-hidden="true" />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-300">
+                Orden exacto al subir de nivel tus gemas
+              </h3>
+            </div>
+            <p className="mt-1 text-xs text-slate-400">
+              Cuando ya tengas todas las gemas de tu acto y te caiga una Uncut Skill Gem de mayor
+              nivel, sube tus habilidades en este orden:
+            </p>
+            <ol className="mt-2.5 space-y-2">
+              {GEM_UPGRADE_PRIORITIES.map((item) => (
+                <li
+                  key={item.rank}
+                  className="flex items-start gap-2.5 rounded-xl border border-slate-800 bg-slate-950/60 p-3"
+                >
+                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-500/25 text-xs font-extrabold text-indigo-200">
+                    {item.rank}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold text-slate-100">{item.gems}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-slate-300">{item.reason}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      )}
+
+      {/* SUBTAB 3: LOOT & ORBES */}
       {subTab === 'loot' && (
         <div className="space-y-3">
+          {/* What to pick up vs leave on the ground */}
+          <div className="space-y-2.5">
+            <h3 className="px-1 text-xs font-bold uppercase tracking-wider text-slate-400">
+              ¿Qué recojo del suelo y qué dejo tirado?
+            </h3>
+            {LOOT_DECISION_RULES.map((rule) => {
+              const style =
+                rule.tone === 'emerald'
+                  ? {
+                      card: 'border-emerald-500/40 bg-emerald-950/20',
+                      badge: 'bg-emerald-500/20 text-emerald-300',
+                      dot: 'bg-emerald-400',
+                    }
+                  : rule.tone === 'sky'
+                    ? {
+                        card: 'border-sky-500/40 bg-sky-950/20',
+                        badge: 'bg-sky-500/20 text-sky-300',
+                        dot: 'bg-sky-400',
+                      }
+                    : {
+                        card: 'border-slate-700/80 bg-[#101624]',
+                        badge: 'bg-slate-800 text-slate-300',
+                        dot: 'bg-slate-500',
+                      };
+              return (
+                <article key={rule.badge} className={`rounded-2xl border p-4 ${style.card}`}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={`rounded-md px-2 py-0.5 text-[10px] font-extrabold uppercase ${style.badge}`}>
+                      {rule.badge}
+                    </span>
+                    <h4 className="text-sm font-bold text-slate-100">{rule.title}</h4>
+                  </div>
+                  <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-slate-200">
+                    {rule.items.map((item, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${style.dot}`} />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              );
+            })}
+          </div>
+
+          {/* 30-second Town Routine */}
+          <details className="poe-accordion" open>
+            <summary>
+              <span className="text-sm font-bold text-amber-200">
+                Rutina de 30 segundos al volver a la ciudad
+              </span>
+            </summary>
+            <div className="space-y-2 border-t border-slate-800/80 px-4 py-3 text-xs">
+              {TOWN_ROUTINE_STEPS.map((s) => (
+                <div key={s.step} className="rounded-xl bg-slate-950/70 p-2.5">
+                  <p className="font-bold text-slate-100">{s.step}</p>
+                  <p className="mt-0.5 leading-relaxed text-slate-300">{s.detail}</p>
+                </div>
+              ))}
+            </div>
+          </details>
+
           {/* 3-Second Rule */}
           <div className="rounded-2xl border border-sky-500/35 bg-gradient-to-br from-[#101c31] to-[#101624] p-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-sky-300">
-              Regla de 3 segundos: ¿es mejor este objeto?
-            </h3>
+            <div className="flex items-center gap-2">
+              <Wrench className="h-4 w-4 text-sky-400" aria-hidden="true" />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-sky-300">
+                Regla de 3 segundos: ¿es mejor este objeto?
+              </h3>
+            </div>
             <p className="mt-1 text-xs text-slate-300">
               ¡No te fíes solo de que sea amarillo (Raro)! Un bastón azul con{' '}
               <strong className="text-slate-100">+2 Spell Skills</strong> gana a uno amarillo sin
@@ -318,77 +444,47 @@ export function BeginnerGuideView({
             </ul>
           </div>
 
-          {/* Salvage vs Disenchant vs Sell */}
-          <div className="rounded-2xl border border-slate-800 bg-[#101624] p-4">
-            <div className="flex items-center gap-2">
-              <Wrench className="h-4 w-4 text-amber-400" aria-hidden="true" />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-amber-300">
-                ¿Qué hago con el equipo que NO uso?
-              </h3>
-            </div>
-            <div className="mt-2.5 space-y-2 text-xs">
-              <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-                <p className="font-bold text-amber-300">1. ¿Tiene huecos de runa o % de Calidad?</p>
-                <p className="mt-0.5 text-slate-300">
-                  Rómpelo en la <strong>Salvage Bench</strong> del campamento → te da{' '}
-                  <strong>Artificer’s Shards</strong> para abrir huecos de runas en tu mejor equipo.
-                </p>
-              </div>
-              <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-                <p className="font-bold text-sky-300">2. ¿Es amarillo (Raro) sin huecos?</p>
-                <p className="mt-0.5 text-slate-300">
-                  Haz <strong>Disenchant</strong> en el vendedor de magia si necesitas{' '}
-                  <strong>Regal Shards</strong>, o véndelo por <strong>Oro</strong> si quieres
-                  comprar cosas a vendedores / cambiar pasivas.
-                </p>
-              </div>
-              <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-                <p className="font-bold text-slate-200">3. ¿Es blanco o azul malo?</p>
-                <p className="mt-0.5 text-slate-300">
-                  Déjalo en el suelo (salvo bases de <em>Chiming / Gelid / Sanctified Staff</em> o{' '}
-                  <em>Solar Amulet</em> que quieras mejorar con orbes).
-                </p>
-              </div>
-            </div>
-          </div>
-
           {/* Currency cheat sheet */}
-          <div className="space-y-2">
-            <h3 className="px-1 text-xs font-bold uppercase tracking-wider text-slate-400">
-              Chuleta rápida de Orbes (Currency)
-            </h3>
-            {CURRENCY_GUIDE.map((orb) => {
-              const badgeCls =
-                orb.tier === 'usa-libre'
-                  ? 'bg-emerald-500/20 text-emerald-300'
-                  : orb.tier === 'usa-con-cabeza'
-                    ? 'bg-sky-500/20 text-sky-300'
-                    : orb.tier === 'guarda-endgame'
-                      ? 'bg-amber-500/20 text-amber-300'
-                      : 'bg-rose-500/20 text-rose-300';
-              return (
-                <article
-                  key={orb.name}
-                  className="rounded-2xl border border-slate-800 bg-[#101624] p-3.5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h4 className="text-sm font-bold text-slate-100">{orb.name}</h4>
-                    <span className={`rounded-md px-2 py-0.5 text-[10px] font-extrabold uppercase ${badgeCls}`}>
-                      {orb.tierLabel}
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{orb.whatItDoes}</p>
-                  <p className="mt-1.5 rounded-lg bg-slate-950/70 px-2.5 py-1.5 text-xs text-slate-200">
-                    <strong className="text-sky-300">Cuándo usarlo:</strong> {orb.whenToUse}
-                  </p>
-                </article>
-              );
-            })}
-          </div>
+          <details className="poe-accordion">
+            <summary>
+              <span className="text-sm font-bold text-slate-100">
+                Chuleta rápida de Orbes (Currency) · qué guardar y qué gastar
+              </span>
+            </summary>
+            <div className="space-y-2 border-t border-slate-800/80 px-3 py-3">
+              {CURRENCY_GUIDE.map((orb) => {
+                const badgeCls =
+                  orb.tier === 'usa-libre'
+                    ? 'bg-emerald-500/20 text-emerald-300'
+                    : orb.tier === 'usa-con-cabeza'
+                      ? 'bg-sky-500/20 text-sky-300'
+                      : orb.tier === 'guarda-endgame'
+                        ? 'bg-amber-500/20 text-amber-300'
+                        : 'bg-rose-500/20 text-rose-300';
+                return (
+                  <article
+                    key={orb.name}
+                    className="rounded-xl border border-slate-800 bg-slate-950/70 p-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h4 className="text-xs font-bold text-slate-100">{orb.name}</h4>
+                      <span className={`rounded-md px-2 py-0.5 text-[10px] font-extrabold uppercase ${badgeCls}`}>
+                        {orb.tierLabel}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-300">{orb.whatItDoes}</p>
+                    <p className="mt-1 text-xs text-slate-200">
+                      <strong className="text-sky-300">Cuándo usarlo:</strong> {orb.whenToUse}
+                    </p>
+                  </article>
+                );
+              })}
+            </div>
+          </details>
         </div>
       )}
 
-      {/* SUBTAB 3: BOTIQUÍN SUPERVIVENCIA */}
+      {/* SUBTAB 4: BOTIQUÍN SUPERVIVENCIA */}
       {subTab === 'survival' && (
         <div className="space-y-3">
           <div className="rounded-2xl border border-rose-500/40 bg-rose-950/25 p-4">
@@ -434,7 +530,7 @@ export function BeginnerGuideView({
         </div>
       )}
 
-      {/* SUBTAB 4: GLOSARIO BUSCABLE */}
+      {/* SUBTAB 5: GLOSARIO BUSCABLE */}
       {subTab === 'glossary' && (
         <div className="space-y-3">
           {/* Search input */}

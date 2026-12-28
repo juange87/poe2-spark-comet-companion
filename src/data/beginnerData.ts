@@ -30,6 +30,131 @@ export interface ControllerBinding {
   note: string;
 }
 
+export interface LootDecisionRule {
+  badge: string;
+  tone: 'emerald' | 'sky' | 'slate';
+  title: string;
+  items: string[];
+}
+
+export interface GemUpgradePriority {
+  rank: number;
+  gems: string;
+  reason: string;
+}
+
+export const LOOT_DECISION_RULES: LootDecisionRule[] = [
+  {
+    badge: 'RECOGE SIEMPRE',
+    tone: 'emerald',
+    title: 'Sin pensarlo (aunque no sea de tu clase)',
+    items: [
+      'Todas las Orbes (Currency), Runas y Uncut Gems (Skill / Support / Spirit).',
+      'Objetos Naranjas (Únicos) — aunque no los uses, guárdalos en el alijo o véndelos.',
+      'Anillos, Amuletos, Cinturones y Charms (ocupan poco espacio y te arreglan resistencias y Mana).',
+      'CUALQUIER arma o armadura (¡aunque sea de Guerrero o Arquero!) que tenga huecos de runa (sockets) o % de Calidad ("Superior") → para romperla en la Salvage Bench.',
+    ],
+  },
+  {
+    badge: 'RECOGE Y MIRA',
+    tone: 'sky',
+    title: 'Posibles mejoras para tu Stormweaver',
+    items: [
+      'Bastones (Staff) y Varitas (Wand) + Focus que sean Azules (Magic) o Amarillos (Rare).',
+      'Botas Azules o Amarillas (busca Movement Speed + Life + Resistencias).',
+      'Cascos, Pecheras y Guantes de Energy Shield (o híbridos) Azules o Amarillos.',
+      'Frascos de Life y Mana de un nivel superior al que llevas equipado.',
+    ],
+  },
+  {
+    badge: 'DEJA EN EL SUELO',
+    tone: 'slate',
+    title: 'Ignóralos para no llenar la mochila cada 2 minutos',
+    items: [
+      'Espadas, hachas, mazas, arcos, ballestas, lanzas y escudos de Armadura/Evasión SIN huecos de runa ni % de Calidad.',
+      'Objetos Blancos (Normal) sin huecos ni calidad — única excepción: bases buenas de Chiming Staff, Gelid Staff, Sanctified Staff o Solar Amulet si quieres tirarles Orbes.',
+      'Objetos Azules de otras clases que no tengan huecos ni calidad.',
+    ],
+  },
+];
+
+export const TOWN_ROUTINE_STEPS: { step: string; detail: string }[] = [
+  {
+    step: '1. Identifica todo gratis',
+    detail: 'Habla con el NPC del campamento (The Hooded One / Doryani) y pulsa "Identify Items" para revelar todos los objetos de golpe sin gastar pergaminos.',
+  },
+  {
+    step: '2. Compara en 3 segundos',
+    detail: 'Mira solo tus piezas candidatas (Bastón, Botas, Pechera, Joyería). Si alguna mejora lo que llevas, equípala.',
+  },
+  {
+    step: '3. Huecos y Calidad → Salvage Bench',
+    detail: 'Rompe en la Salvage Bench todo lo sobrante que tenga huecos de runa o % Calidad para conseguir Artificer’s Shards (para abrir huecos en TU equipo).',
+  },
+  {
+    step: '4. Amarillos malos → Disenchant o Vender',
+    detail: 'Si necesitas Regal Shards haz Disenchant; si vas corto de Oro (para comprar a vendedores o reasignar pasivas), véndelos por Oro.',
+  },
+  {
+    step: '5. Vacía al Alijo (Stash)',
+    detail: 'Guarda Orbes, Runas, Uncut Gems sobrantes y Únicos en tu alijo y vuelve al mapa con la mochila limpia.',
+  },
+];
+
+export const GEM_UPGRADE_PRIORITIES: GemUpgradePriority[] = [
+  {
+    rank: 1,
+    gems: 'Tu habilidad principal (Spark en Acto 1/Endgame · Ember Fusillade en Actos 2–6)',
+    reason: 'Es el 80% de tu daño al limpiar mapas. Súbela siempre primero.',
+  },
+  {
+    rank: 2,
+    gems: 'Orb of Storms',
+    reason: 'Tu segundo mayor daño y motor de sinergia tanto en packs como en jefes.',
+  },
+  {
+    rank: 3,
+    gems: 'Frost Bomb',
+    reason: '¡No la dejes a nivel bajo! Si se queda atrás respecto a la zona, su Exposure pierde efectividad.',
+  },
+  {
+    rank: 4,
+    gems: 'Firestorm (Acto 5+) y Comet / Cast on Elemental Ailment (Endgame)',
+    reason: 'Tus nukes contra jefes; cada nivel aumenta mucho el daño de explosión.',
+  },
+  {
+    rank: 5,
+    gems: 'Flame Wall y Elemental Weakness (¡solo si te sobra Mana!)',
+    reason: 'Subirlas aumenta el coste de Mana. Si ves que te secas rápido, déjalas unos niveles más bajas sin problema.',
+  },
+];
+
+export const GEM_FAQ_TIPS: { title: string; body: string; highlight?: boolean }[] = [
+  {
+    title: '¿Por qué me salen gemas que la build NO usa (Ice Nova, Arc, Fireball...)?',
+    body: 'El menú te enseña TODAS las habilidades de la Sorceress para que elijas libremente, pero tú NO tienes que tallarlas ni rellenar todos los huecos de tu barra. Ignora cualquier habilidad que no salga en la pestaña Gemas de tu fase.',
+    highlight: true,
+  },
+  {
+    title: '¡Me cae una Uncut Skill Gem de mayor nivel! ¿Tallo una nueva o subo una existente?',
+    body: 'Regla simple: 1) Primero mira en la pestaña Gemas de tu fase si te falta alguna habilidad nueva que ya puedas desbloquear. 2) Si ya las tienes todas, NO talles habilidades al azar: selecciona "Subir nivel" (Upgrade) sobre tus gemas actuales siguiendo el orden de prioridad de abajo. 3) Si ya están todas al nivel máximo de esa gema, guárdala en tu Alijo (Stash) para más adelante.',
+    highlight: true,
+  },
+  {
+    title: '¡No encuentro una gema o soporte en el menú de Xbox!',
+    body: 'Truco fundamental: 1) Contagion (Acto 1) NO está en Sorceress, está en Occult / Witch (pulsa "All Gems" / Todas las gemas). 2) En soportes, el juego activa por defecto el filtro "Recommended" y ESCONDE muchos soportes de nuestra build: desactiva Recomendados o entra en "All Supports" para ver la lista completa.',
+    highlight: true,
+  },
+  {
+    title: 'La guía pone 3 o 4 soportes, pero mi gema solo tiene 2 huecos',
+    body: '¡Es totalmente normal! Todas las habilidades empiezan con 2 huecos de soporte (3L). Equipa los 2 primeros soportes de la lista (van por orden de importancia). Cuando consigas un Lesser Jeweller’s Orb abrirás el 3er hueco, y con un Greater Jeweller’s Orb el 4º.',
+  },
+  {
+    title: '¿Qué hago si al subir una gema me falta Inteligencia / Fuerza / Destreza?',
+    body: 'No pasa nada: deja la Uncut Gem guardada en el alijo o cambia 1 nodo pequeño del árbol de pasivas (o un anillo) al atributo que te falte. Nunca fuerces una subida si te va a dejar sin poder castear.',
+  },
+];
+
 export const ASCENDANCY_ORDER: AscendancyStep[] = [
   {
     order: 1,
